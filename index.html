@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Márgenes · Armero Recambios</title>
-<meta name="calc-version" content="2">
+<meta name="calc-version" content="3">
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--ink:#1b2333;--mut:#667085;--pri:#1f3864;--acc:#2e75b6;--ok:#1e7b45;--bad:#b3261e;--line:#e3e7ef;--in:#fffbea}
 *{box-sizing:border-box}
@@ -85,9 +85,9 @@ th:first-child,td:first-child{text-align:left}
 </header>
 <div class="res">
   <div class="res-in">
-    <div class="kpi"><small>Cobra (sin IVA)</small><b id="rV">–</b></div>
-    <div class="kpi"><small>Con IVA</small><b id="rVi">–</b></div>
-    <div class="kpi"><small>Ganas / pieza</small><b id="rB">–</b></div>
+    <div class="kpi"><small id="lV">Cobra (sin IVA)</small><b id="rV">–</b></div>
+    <div class="kpi"><small id="lVi">Con IVA</small><b id="rVi">–</b></div>
+    <div class="kpi"><small id="lB">Ganas / pieza</small><b id="rB">–</b></div>
     <div class="kpi"><small>Margen</small><b id="rM">–</b></div>
   </div>
   <div id="rU"></div>
@@ -206,10 +206,12 @@ function apply(k,v){
 }
 function render(except){
   for(const id of ids){ if(id===except) continue; $(id).value = id==='u'? (isFinite(st.u)?String(st.u).replace('.',','):'') : fmt(st[id]); }
-  $('rV').textContent=eur(st.V); $('rVi').textContent=eur(st.Vi);
-  const b=$('rB'); b.textContent=eur(st.B); b.className=st.B<0?'neg':'pos'; document.body.classList.toggle('perdida',st.B<0);
+  const nu=isFinite(st.u)&&st.u>0&&st.u!==1, uu=nu?st.u:1, ut=nu?' ×'+String(st.u).replace('.',','):'';
+  $('lV').textContent=nu?'Sin IVA'+ut:'Cobra (sin IVA)'; $('lVi').textContent='Con IVA'+ut; $('lB').textContent=nu?'Ganas'+ut:'Ganas / pieza';
+  $('rV').innerHTML=eur(st.V*uu)+(nu?'<i>'+eur(st.V)+' / ud.</i>':''); $('rVi').innerHTML=eur(st.Vi*uu)+(nu?'<i>'+eur(st.Vi)+' / ud.</i>':'');
+  const b=$('rB'); b.innerHTML=eur(st.B*uu)+(nu?'<i>'+eur(st.B)+' / ud.</i>':''); b.className=st.B<0?'neg':'pos'; document.body.classList.toggle('perdida',st.B<0);
   $('rM').innerHTML=(isFinite(st.m)?nf2.format(st.m):'–')+' %<i>rec. '+(isFinite(st.k)?nf2.format(st.k):'–')+' %</i>';
-  $('rU').innerHTML=isFinite(st.u)&&st.u>0&&st.u!==1?`Total: <b>${eur(st.V*st.u)}</b> sin IVA · ${eur(st.Vi*st.u)} con IVA · ganas <b>${eur(st.B*st.u)}</b>`:'';
+  $('rU').textContent='';
   $('w1').style.display=st.dc<0?'block':'none';
   $('w2').style.display=st.B<0?'block':'none';
   const tb=document.querySelector('#tbl tbody');tb.innerHTML='';
